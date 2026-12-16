@@ -1,4 +1,4 @@
-﻿using LibraryManagement.Api.Entities;
+using LibraryManagement.Api.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +11,8 @@ public static class DataSeeder
         using var scope = serviceProvider.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+        await dbContext.Database.MigrateAsync();
 
         if(!await dbContext.Authors.AnyAsync())
         {

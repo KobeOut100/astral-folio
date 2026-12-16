@@ -22,6 +22,8 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddServiceDefaults();
+
 // Add services to the container.
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
@@ -29,6 +31,8 @@ builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddDbContext<LibraryDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("LibraryDb")));
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<LibraryDbContext>("librarydb");
 builder.Services
     .AddIdentityCore<ApplicationUser>()
     .AddRoles<IdentityRole>()
@@ -118,6 +122,6 @@ if (app.Environment.IsDevelopment())
 app.MapCategoryEndpoints();
 app.MapMemberEndpoints();
 app.MapControllers();
+app.MapDefaultEndpoints();
 
 app.Run();
-

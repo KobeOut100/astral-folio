@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "LibraryManagement.AppHost/LibraryManagement.AppHost.csproj"
+  }
+}

@@ -6,6 +6,52 @@ My name is Krystyna. Welcome to my GitHub.
 
 This repository is part of my **"Building ASP.NET Core REST APIs with an AI-Powered Workflow"** course, which you can find under this link: https://www.udemy.com/course/building-aspnet-core-rest-apis-with-an-ai-powered-workflow/?referralCode=8D1EA00CE1E87A506724
 
+## Running with Aspire
+
+The solution includes an [Aspire](https://aspire.dev) AppHost (`LibraryManagement.AppHost`) that orchestrates the API together with its PostgreSQL database.
+
+### Prerequisites
+
+- .NET 10 SDK
+- Aspire CLI 17.x (`aspire --version`)
+- Docker Desktop or another Docker-compatible container runtime
+
+### Start the solution
+
+From the repository root, run:
+
+```bash
+aspire run
+```
+
+The Aspire CLI locates the AppHost through `aspire.config.json` and opens the dashboard at https://localhost:17000.
+
+### Orchestrated resources
+
+| Resource | Description |
+| --- | --- |
+| `postgres` | PostgreSQL container with a named data volume (`librarymanagement-postgres-data`) and a dynamically assigned host port. |
+| `librarydb` | Database created by Aspire on the `postgres` server. |
+| `api` | `LibraryManagement.Api`, started after `librarydb` is ready. It receives the `LibraryDb` connection string through `WithReference`, so the local PostgreSQL settings in `appsettings.Development.json` are not used under Aspire. |
+
+- API: http://localhost:5232
+- Scalar API reference: http://localhost:5232/scalar/v1
+- OpenAPI document: http://localhost:5232/openapi/v1.json
+- Readiness check: http://localhost:5232/health (includes the `librarydb` database check)
+- Liveness check: http://localhost:5232/alive
+
+In Development, the API applies pending EF Core migrations and seeds the sample data at startup. Both operations are idempotent. The seeded librarian account is `admin@library.com` / `Admin123!`.
+
+### Stop the solution
+
+```bash
+aspire stop
+```
+
+Stopping removes the containers but keeps the data volume. To start from an empty database, stop the AppHost and remove the volume with `docker volume rm librarymanagement-postgres-data`.
+
+The JWT signing key in `appsettings.Development.json` is a local development placeholder. Override it with user secrets or the `JwtSettings__Key` environment variable outside local development.
+
 ## FAQ:
 
 ### Q1: How do I download the files?
