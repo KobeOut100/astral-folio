@@ -1,4 +1,4 @@
-﻿using LibraryManagement.Api.DTOs.Books;
+using LibraryManagement.Api.DTOs.Books;
 using LibraryManagement.Api.Entities;
 using LibraryManagement.Api.Extensions;
 using LibraryManagement.Api.RequestParameters;
@@ -58,7 +58,7 @@ public class BooksController(
     /// 按条件筛选、排序并分页获取图书列表。
     /// </summary>
     /// <param name="pagination">分页参数：pageNumber 默认 1 且最小为 1；pageSize 默认 10，并被钳制在 1 到 50 之间。</param>
-    /// <param name="filteringParameters">可选过滤条件：title 按标题包含匹配，categoryId 按分类 Id 筛选，authorId 按作者 Id 筛选。</param>
+    /// <param name="filteringParameters">可选过滤条件：title 按标题做大小写不敏感的包含匹配，categoryId 按分类 Id 筛选，authorId 按作者 Id 筛选。</param>
     /// <param name="sortingParameters">可选排序条件：sortBy 支持 AvailableCopies 与 Title，未指定时按 Id 排序；sortDirection 默认为 Asc。</param>
     /// <returns>
     /// 成功时返回 200 OK 及当前页的 <see cref="ReadBookDto"/> 列表；

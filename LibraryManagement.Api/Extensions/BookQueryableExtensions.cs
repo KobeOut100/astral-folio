@@ -1,4 +1,4 @@
-﻿using LibraryManagement.Api.Entities;
+using LibraryManagement.Api.Entities;
 using LibraryManagement.Api.RequestParameters;
 using LibraryManagement.Api.RequestParameters.Enums;
 
@@ -21,7 +21,7 @@ public static class BookQueryableExtensions
     /// <param name="filteringParameters">来自查询字符串的过滤条件；值为 null 的字段不参与过滤。</param>
     /// <returns>追加过滤条件后的新查询；未提供任何条件时返回与原查询等价的查询。</returns>
     /// <remarks>
-    /// Title 采用大小写敏感的子串匹配（由 EF Core 翻译为数据库端字符串查找，不会把输入中的 %、_ 等当作 LIKE 通配符），
+    /// Title 采用大小写不敏感的子串匹配（由 EF Core 翻译为数据库端小写字符串查找，不会把输入中的 %、_ 等当作 LIKE 通配符），
     /// 空字符串会匹配所有书名非空的书；CategoryId 为外键精确相等；AuthorId 通过 <c>Authors.Any</c> 在数据库端生成
     /// EXISTS 子查询匹配任意一位作者，因此不会因图书有多位作者而出现重复行。
     /// </remarks>
@@ -32,8 +32,10 @@ public static class BookQueryableExtensions
         // 仅在调用方传入 title 时追加条件；Title 为 null 表示不按书名筛选。
         if (filteringParameters.Title is not null)
         {
+            // 将关键字与书名统一转小写后在数据库端比较，避免 PostgreSQL LIKE 对大小写敏感导致检索遗漏。
+            var titleKeyword = filteringParameters.Title.ToLower();
             query = query.Where(
-                book => book.Title.Contains(filteringParameters.Title));
+                book => book.Title.ToLower().Contains(titleKeyword));
         }
 
         // categoryId 精确匹配外键列，不依赖是否 Include 了 Category 导航属性。

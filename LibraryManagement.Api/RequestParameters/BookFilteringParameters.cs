@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 
 namespace LibraryManagement.Api.RequestParameters;
 
@@ -17,8 +17,8 @@ public record BookFilteringParameters(
      /// 书名关键字过滤条件，对应查询参数 <c>title</c>；为 <c>null</c> 时不按书名过滤。
      /// </summary>
      /// <remarks>
-     /// 非 <c>null</c> 时由 <c>BookQueryableExtensions</c> 以 <c>book.Title.Contains(title)</c> 在数据库端做子串匹配，
-     /// 空字符串会匹配所有书名非空的书；该参数没有长度或格式校验。
+    /// 非 <c>null</c> 时由 <c>BookQueryableExtensions</c> 在数据库端做大小写不敏感的子串匹配，
+    /// 空字符串会匹配所有书名非空的书；该参数没有长度或格式校验。
      /// </remarks>
      [property: FromQuery(Name = "title")] string? Title,
      /// <summary>
