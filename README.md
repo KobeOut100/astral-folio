@@ -1,10 +1,15 @@
-# Building ASP.NET Core REST APIs with an AI-Powered Workflow
+# Astral Folio · 星卷图书馆
 
-Hello!
+Astral Folio 是一个以「在书页与星辰之间」为视觉主题的全栈图书馆应用：后端使用 ASP.NET Core Web API、EF Core、PostgreSQL 与 Aspire 编排；前端使用 Nuxt 4、Three.js 与 Motion，通过真实的馆藏、认证和借阅接口提供读者与馆员工作台。
 
-My name is Krystyna. Welcome to my GitHub.
+> 项目最初基于 Krystyna 的课程 **“Building ASP.NET Core REST APIs with an AI-Powered Workflow”**：https://www.udemy.com/course/building-aspnet-core-rest-apis-with-an-ai-powered-workflow/?referralCode=8D1EA00CE1E87A506724
 
-This repository is part of my **"Building ASP.NET Core REST APIs with an AI-Powered Workflow"** course, which you can find under this link: https://www.udemy.com/course/building-aspnet-core-rest-apis-with-an-ai-powered-workflow/?referralCode=8D1EA00CE1E87A506724
+## Highlights
+
+- **星辰主题界面**：响应式 Nuxt 4 单页应用，以深色星空与暖色纸张构成编辑式排版。
+- **真实三维模型**：Three.js 加载自制的悬浮古籍、星轨与沙漏模型，并支持交互旋转。
+- **Motion 动效**：章节入场、滚动联动与数字滚动，同时兼容 `prefers-reduced-motion`。
+- **完整业务闭环**：馆藏搜索、分类筛选与排序，读者证注册与登录，读者借阅手账，以及馆员借阅登记与归还确认。
 
 ## Running with Aspire
 
@@ -14,6 +19,7 @@ The solution includes an [Aspire](https://aspire.dev) AppHost (`LibraryManagemen
 
 - .NET 10 SDK
 - Aspire CLI 17.x (`aspire --version`)
+- Node.js 24.x 与 npm
 - Docker Desktop or another Docker-compatible container runtime
 
 ### Start the solution
@@ -33,12 +39,22 @@ The Aspire CLI locates the AppHost through `aspire.config.json` and opens the da
 | `postgres` | PostgreSQL container with a named data volume (`librarymanagement-postgres-data`) and a dynamically assigned host port. |
 | `librarydb` | Database created by Aspire on the `postgres` server. |
 | `api` | `LibraryManagement.Api`, started after `librarydb` is ready. It receives the `LibraryDb` connection string through `WithReference`, so the local PostgreSQL settings in `appsettings.Development.json` are not used under Aspire. |
+| `web` | `LibraryManagement.Web`, a Nuxt 4 frontend started after `api` is ready. Aspire assigns its HTTP port dynamically, passes it through `PORT`, and injects the real API address through `NUXT_API_BASE`; the Nuxt server proxy forwards `/api` requests to the API. |
 
 - API: http://localhost:5232
 - Scalar API reference: http://localhost:5232/scalar/v1
 - OpenAPI document: http://localhost:5232/openapi/v1.json
 - Readiness check: http://localhost:5232/health (includes the `librarydb` database check)
 - Liveness check: http://localhost:5232/alive
+- Web UI: open the `web` resource endpoint shown in the Aspire dashboard (its port is allocated dynamically).
+
+The frontend can also be run standalone while the API is available on http://localhost:5232:
+
+```bash
+cd LibraryManagement.Web
+npm install
+npm run dev
+```
 
 In Development, the API applies pending EF Core migrations and seeds the sample data at startup. Both operations are idempotent. The seeded librarian account is `admin@library.com` / `Admin123!`.
 
